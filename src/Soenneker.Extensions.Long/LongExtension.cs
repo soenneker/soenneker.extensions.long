@@ -104,43 +104,20 @@ public static class LongExtension
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int DigitCountPositiveOnly(this long value)
     {
-        if (value < 10L)
+        if (value < 10)
             return 1;
-        if (value < 100L)
-            return 2;
-        if (value < 1_000L)
-            return 3;
-        if (value < 10_000L)
-            return 4;
-        if (value < 100_000L)
-            return 5;
-        if (value < 1_000_000L)
-            return 6;
-        if (value < 10_000_000L)
-            return 7;
-        if (value < 100_000_000L)
-            return 8;
-        if (value < 1_000_000_000L)
-            return 9;
-        if (value < 10_000_000_000L)
-            return 10;
-        if (value < 100_000_000_000L)
-            return 11;
-        if (value < 1_000_000_000_000L)
-            return 12;
-        if (value < 10_000_000_000_000L)
-            return 13;
-        if (value < 100_000_000_000_000L)
-            return 14;
-        if (value < 1_000_000_000_000_000L)
-            return 15;
-        if (value < 10_000_000_000_000_000L)
-            return 16;
-        if (value < 100_000_000_000_000_000L)
-            return 17;
-        if (value < 1_000_000_000_000_000_000L)
-            return 18;
 
-        return 19;
+        // For bit lengths 1..63, floor(bits * log10(2)) gives one of two adjacent
+        // decimal lengths. One comparison with the corresponding power resolves it.
+        int bits = System.Numerics.BitOperations.Log2((ulong)value) + 1;
+        int estimate = bits * 1233 >> 12;
+        ReadOnlySpan<long> powers =
+        [
+            1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000,
+            10_000_000_000, 100_000_000_000, 1_000_000_000_000, 10_000_000_000_000, 100_000_000_000_000,
+            1_000_000_000_000_000, 10_000_000_000_000_000, 100_000_000_000_000_000, 1_000_000_000_000_000_000
+        ];
+
+        return estimate + (value >= powers[estimate] ? 1 : 0);
     }
 }
