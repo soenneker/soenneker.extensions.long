@@ -23,4 +23,15 @@ public class LongExtensionTests : UnitTest
         await Assert.That(long.MinValue.DigitCount()).IsEqualTo(19);
         await Assert.That(long.MaxValue.DigitCount()).IsEqualTo(19);
     }
+
+    [Test]
+    public void Unix_boundary_seconds_match_framework_utc_values()
+    {
+        foreach (long seconds in new[] { -62_135_596_800L, -1L, 0L, 253_402_300_799L })
+        {
+            var actual = seconds.ToDateTimeFromUnixTime();
+            if (actual.Kind != System.DateTimeKind.Utc || actual != System.DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime)
+                throw new System.InvalidOperationException();
+        }
+    }
 }

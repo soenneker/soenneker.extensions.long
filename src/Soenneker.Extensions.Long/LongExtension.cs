@@ -24,8 +24,11 @@ public static class LongExtension
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTime ToDateTimeFromUnixTime(this long unixTime)
     {
-        return unixTime.ToDateTimeOffsetFromUnixTime()
-                       .UtcDateTime;
+        // Keep the framework's range exception for invalid timestamps.
+        if (unixTime < -62_135_596_800L || unixTime > 253_402_300_799L)
+            return DateTimeOffset.FromUnixTimeSeconds(unixTime).UtcDateTime;
+
+        return DateTime.UnixEpoch.AddTicks(unixTime * TimeSpan.TicksPerSecond);
     }
 
     /// <summary>
